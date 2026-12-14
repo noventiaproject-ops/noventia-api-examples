@@ -11,13 +11,13 @@ The answer is facts as read at a moment, warnings by level, and the proof of eac
 
 ## A key
 
-Every call needs a key in the header `Authorization: Bearer <key>`. During early access a key comes with an invite code: enter the code on the documentation page and the key is shown once. The same page says how to ask for a code. Put the key in the environment and keep it out of your code:
+Every call needs a key in the header `Authorization: Bearer <key>`. Get one in the developer cabinet at https://noventia.xyz/cabinet: sign in, create a project, and the key is shown once. Put the key in the environment and keep it out of your code:
 
 ```sh
 export NOVENTIA_API_KEY="your key"
 ```
 
-A key is for a server. A browser page cannot call the API with it.
+A key is for a server. Keep it out of web pages and app bundles: anyone who opens them can read it.
 
 ## The calls
 
