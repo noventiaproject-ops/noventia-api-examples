@@ -2,7 +2,7 @@
 
 Examples for the Noventia public check API: one question before a transaction is signed. What does the chain say about this token, this address, this transaction.
 
-The answer is facts as read at a moment, warnings by level, and the proof of each. It is no verdict: the API does not call anything safe or unsafe, and the absence of a warning is not a statement.
+The answer for a token or a wallet carries a verdict, allow, review or block, with its reasons and proofs, next to the facts as read at a moment and the warnings by level. The answer for a transaction carries facts and warnings, with no verdict. A verdict is advice about one address at that moment, and the absence of a warning is not a statement.
 
 * Documentation: https://noventia.xyz/developers
 * Terms: https://noventia.xyz/developers/terms
@@ -28,7 +28,7 @@ A key is for a server. Keep it out of web pages and app bundles: anyone who open
 | `POST /v1/public/transaction` | a simulation: what would change for the signer, the programs called, the powers handed over. Beta | [responses/public-transaction.json](responses/public-transaction.json) |
 | `GET /v1/public/meta` | the rule versions, every warning code with its level and text, the limits of your key and what it used today. Costs nothing | [responses/public-meta.json](responses/public-meta.json) |
 
-Each file in `responses/` holds the request as sent and the answer. The answers are real answers of the production core. Wallet addresses and signatures in them are shortened to their first and last four characters, and the transaction body is cut.
+Each file in `responses/` holds the request as sent and the answer. The answers are real answers of the production core, saved in November 2026, before the field `verdict` was added. Wallet addresses and signatures in them are shortened to their first and last four characters, and the transaction body is cut.
 
 `GET /v1/public/token/{mint}` takes `depth`:
 
@@ -48,7 +48,7 @@ Each file in `responses/` holds the request as sent and the answer. The answers 
 
 ## Reading an answer
 
-Every call answers one envelope:
+Every check answers one envelope. The answer for a token or a wallet also has `verdict`:
 
 ```json
 {
@@ -57,12 +57,14 @@ Every call answers one envelope:
   "facts": [ { "kind": "solana.mintState", "factId": "…", "value": { }, "observedAt": "…", "proofs": [ ] } ],
   "warnings": [ { "code": "…", "warningLevel": 2, "factIds": [ ], "proofs": [ ], "messageCode": "…", "text": "…" } ],
   "notRead": [ { "what": "creator", "reason": "depth" } ],
-  "highestWarning": 2
+  "highestWarning": 2,
+  "verdict": { "decision": "review", "complete": true, "reasons": [ { "code": "…", "decision": "review", "messageCode": "…", "text": "…", "params": { }, "factIds": [ ], "proofs": [ ] } ] }
 }
 ```
 
 * **Codes are stable.** A fact kind and a warning code keep their meaning. New ones are added, so pass over a code you do not know.
 * **Levels.** 1 is a note. 2 is a power or a cost the holder should know. 3 is a record of harm with its transactions. `highestWarning` is the highest level among the warnings and nothing more: there is no score.
+* **Verdict.** The strictest of its reasons. When `complete` is false, a part was not read, and the decision is `review` or `block`.
 * **Proofs.** Every fact and every warning carries the account at a slot or the transaction signatures it rests on.
 * **What was not read** is named in `notRead` with the reason. A warning is made only from what was read.
 * **Text** comes with its `messageCode` and `params`, so you can show your own words.
@@ -88,7 +90,7 @@ The examples wait and repeat once on 429 and stop on 503.
 
 ## What the API keeps
 
-A transaction sent for a check is simulated and dropped. It is not sent to the chain, not stored and not logged. The log of a call holds the route, the status and the credits spent, and no address.
+A transaction sent for a check is simulated and dropped. It is not sent to the chain, not stored and not logged. The log of a call holds the route, the status, the time, the credits spent and a short hash of the IP address or of the calling account. The log holds a shortened address for a token or wallet check, and no address for a recipient check.
 
 ## License
 

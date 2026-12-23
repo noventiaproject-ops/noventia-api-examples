@@ -13,7 +13,7 @@ The same checks as tools an agent can call, with the same rules and the same key
 | `check_transaction(transaction, signer)` | the simulation of a transaction in base64 |
 | `list_warning_codes()` | every warning code with its level and text. Costs nothing |
 
-Each tool answers the envelope of the API as `structuredContent` and a short text of facts. The text ends by saying it is no verdict. An agent should show the warnings to its user before a signature.
+Each tool answers the envelope of the API as `structuredContent` and a short text. For a token or a wallet the text opens with the verdict and its reasons. An agent should show the verdict and its reasons to its user before a signature.
 
 ## A client configuration
 
