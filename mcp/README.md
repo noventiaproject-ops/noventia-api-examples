@@ -10,10 +10,11 @@ The same checks as tools an agent can call, with the same rules and the same key
 |---|---|
 | `check_token(mint, depth)` | the token check. `depth` is `mint` or `full` |
 | `check_wallet(address)` | the address check |
+| `check_recipient(from, to, mint, amount)` | the check of an address before a transfer to it. `from` and `to` are required, `mint` is left out for SOL, `amount` is optional: a string with a whole number in the smallest units |
 | `check_transaction(transaction, signer)` | the simulation of a transaction in base64 |
 | `list_warning_codes()` | every warning code with its level and text. Costs nothing |
 
-Each tool answers the envelope of the API as `structuredContent` and a short text. For a token or a wallet the text opens with the verdict and its reasons. An agent should show the verdict and its reasons to its user before a signature.
+Each tool answers the envelope of the API as `structuredContent` and a short text. For a token, a wallet or a recipient the text opens with the verdict and its reasons. An agent should show the verdict and its reasons to its user before a signature.
 
 ## A client configuration
 

@@ -2,7 +2,7 @@
 
 Examples for the Noventia public check API: one question before a transaction is signed. What does the chain say about this token, this address, this transaction.
 
-The answer for a token or a wallet carries a verdict, allow, review or block, with its reasons and proofs, next to the facts as read at a moment and the warnings by level. The answer for a transaction carries facts and warnings, with no verdict. A verdict is advice about one address at that moment, and the absence of a warning is not a statement.
+The answer for a token, a wallet or a recipient carries a verdict, allow, review or block, with its reasons and proofs, next to the facts as read at a moment and the warnings by level. The answer for a transaction carries facts and warnings, with no verdict. A verdict is advice about one address at that moment, and the absence of a warning is not a statement.
 
 * Documentation: https://noventia.xyz/developers
 * Terms: https://noventia.xyz/developers/terms
@@ -25,10 +25,26 @@ A key is for a server. Keep it out of web pages and app bundles: anyone who open
 |---|---|---|
 | `GET /v1/public/token/{mint}` | the mint, who can mint and freeze, Token-2022 extensions, the share of the top holders, the creator's record | [responses/public-token-mint.json](responses/public-token-mint.json) |
 | `GET /v1/public/wallet/{address}` | what kind of account it is, its first transaction and age, the tokens it launched | [responses/public-wallet.json](responses/public-wallet.json) |
+| `POST /v1/public/recipient` | the address a transfer goes to: what kind of account it is, its age, and with the sending wallet whether it was paid before or looks like an address that was | see "A recipient" below |
 | `POST /v1/public/transaction` | a simulation: what would change for the signer, the programs called, the powers handed over. Beta | [responses/public-transaction.json](responses/public-transaction.json) |
 | `GET /v1/public/meta` | the rule versions, every warning code with its level and text, the limits of your key and what it used today. Costs nothing | [responses/public-meta.json](responses/public-meta.json) |
 
 Each file in `responses/` holds the request as sent and the answer. The answers are real answers of the production core, saved in November 2026, before the field `verdict` was added. Wallet addresses and signatures in them are shortened to their first and last four characters, and the transaction body is cut.
+
+### A recipient
+
+`POST /v1/public/recipient` takes a JSON body:
+
+| Field | Meaning |
+|---|---|
+| `to` | the address to be paid, base58. Required |
+| `from` | the sending wallet, base58. Optional: without it the check reads the recipient's account alone, and a wallet is answered `review` |
+| `mint` | the mint of the token to be sent. Leave it out for SOL |
+| `amount` | a string with a whole number in the smallest units: lamports, or the token's raw units. Optional |
+
+The answer holds `meta`, `contract`, `subject` (`from`, `to`, `mint`, `amount`), `account`, `facts`, `ageDays`, `read`, `amountUsd` and `verdict`.
+
+### A token
 
 `GET /v1/public/token/{mint}` takes `depth`:
 
@@ -48,7 +64,7 @@ Each file in `responses/` holds the request as sent and the answer. The answers 
 
 ## Reading an answer
 
-Every check answers one envelope. The answer for a token or a wallet also has `verdict`:
+The checks of a token, a wallet and a transaction answer one envelope. The answer for a token or a wallet also has `verdict`:
 
 ```json
 {
